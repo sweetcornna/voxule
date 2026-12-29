@@ -5,5 +5,6 @@ import WidgetKit
 struct VoxlueWidgetBundle: WidgetBundle {
     var body: some Widget {
         DevelopingLiveActivity()
+        RecordingLiveActivity()
     }
 }

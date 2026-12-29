@@ -14,6 +14,7 @@ struct RecordView: View {
     @State private var liveSamples: [Float] = []
     @State private var result: RecordingResult?
     @State private var sampleTimer: Timer?
+    @State private var liveRecording: RecordingLiveActivity?
     @State private var isVisible = false
     @State private var confirmingCancel = false
 
@@ -185,6 +186,7 @@ struct RecordView: View {
         // 兜底：无论经哪条路径离开冲洗台（取消 / 丢掉 / 关闭），都拆掉实时采样计时器。
         // 旧版仅 stop() 拆，两条取消路径会把 10Hz 计时器永久留在 runloop 上空转（D19）。
         .onDisappear {
+            endLiveRecording()
             sampleTimer?.invalidate()
             sampleTimer = nil
         }
@@ -208,6 +210,7 @@ struct RecordView: View {
             }
             do {
                 try recorder.start()
+                liveRecording = RecordingLiveActivity()
                 startLiveSampling()
             } catch {
                 recordingFailed = true
@@ -231,12 +234,20 @@ struct RecordView: View {
 
     /// 丢弃当前录音：先拆实时采样计时器，再取消录音。两条取消路径共用，避免计时器空转（D19）。
     private func discard() {
+        endLiveRecording()
         sampleTimer?.invalidate()
         sampleTimer = nil
         recorder.cancel()
     }
 
+    private func endLiveRecording() {
+        guard let activity = liveRecording else { return }
+        liveRecording = nil
+        Task { await activity.end() }
+    }
+
     private func stop() {
+        endLiveRecording()
         sampleTimer?.invalidate()
         sampleTimer = nil
         Task {
