@@ -1,78 +1,67 @@
-import SwiftUI
-import WidgetKit
 import ActivityKit
-import VoxlueServices
+import SwiftUI
+import VoxlueActivity
+import WidgetKit
 
-/// 「显影中」灵动岛 + 锁屏 Live Activity。
-/// 胶囊从 buried → developing 时由 `LiveActivityController` 起。
-/// 暗房美学：锁屏卡片是一张正在显影的相纸，霜化进度由 developProgress 驱动。
+/// WidgetKit 远程渲染时不叠加 App 的玻璃材质，也无需加载 App 的自定义字体包。
+private struct DevelopingIslandLabel: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle().fill(.orange).frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("这里有一张你洗过一次的相")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.85))
+                Text(title)
+                    .font(.system(.headline, design: .serif))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .privacySensitive()
+            }
+        }
+    }
+}
+
+/// 锁条件满足时显影，点开后由浮现卡推进状态，结束收听后移除。
 struct DevelopingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DevelopingActivityAttributes.self) { context in
-            // 锁屏 / 通知中心展开态。
-            lockScreenView(context: context)
+            DevelopingIslandLabel(title: context.attributes.title)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .activityBackgroundTint(Color.black.opacity(0.85))
+                .activityBackgroundTint(.black)
                 .activitySystemActionForegroundColor(.white)
+                .widgetURL(link(context.attributes))
         } dynamicIsland: { context in
             DynamicIsland {
-                // 展开态。
-                DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: "photo.on.rectangle.angled")
-                        .foregroundStyle(.white)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        // §2.2 文案契约：浮现的灵动岛文案永远是这一句。
-                        Text("这里有一张你洗过一次的相")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text(context.attributes.title)
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                    }
-                }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ProgressView(value: context.state.developProgress)
-                        .tint(.white)
+                    HStack {
+                        DevelopingIslandLabel(title: context.attributes.title)
+                        Spacer()
+                        phase(context.state)
+                    }
+                    .padding(.horizontal, 8)
                 }
             } compactLeading: {
-                Image(systemName: "photo")
-                    .foregroundStyle(.white)
+                Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.orange)
             } compactTrailing: {
-                Text("\(Int(context.state.developProgress * 100))%")
-                    .font(.caption2)
-                    .foregroundStyle(.white)
+                phase(context.state)
             } minimal: {
-                Image(systemName: "photo")
-                    .foregroundStyle(.white)
+                Image(systemName: "photo").foregroundStyle(.orange)
             }
-            // 点灵动岛跳到该胶囊详情 —— 深链由 CapsuleRouter 处理。
-            .widgetURL(URL(string: "voxlue://capsule/\(context.attributes.capsuleID.uuidString)"))
+            .widgetURL(link(context.attributes))
         }
     }
 
-    @ViewBuilder
-    private func lockScreenView(
-        context: ActivityViewContext<DevelopingActivityAttributes>
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "photo.on.rectangle.angled")
-                    .foregroundStyle(.white)
-                // §2.2 文案契约：浮现的灵动岛文案永远是这一句。
-                Text("这里有一张你洗过一次的相")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                Spacer()
-            }
-            Text(context.attributes.title)
-                .font(.title3)
-                .foregroundStyle(.white)
-                .lineLimit(2)
-            ProgressView(value: context.state.developProgress)
-                .tint(.white)
-        }
+    private func phase(_ state: DevelopingActivityAttributes.ContentState) -> some View {
+        Text(state.developProgress < 1 ? "显影中" : "等你听")
+            .font(.caption2)
+            .foregroundStyle(.white)
+    }
+
+    private func link(_ attributes: DevelopingActivityAttributes) -> URL? {
+        URL(string: "voxlue://capsule/\(attributes.capsuleID.uuidString)")
     }
 }

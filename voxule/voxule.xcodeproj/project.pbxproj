@@ -10,6 +10,8 @@
 		D1A0000000000000000000A3 /* VoxlueData in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0000000000000000000A2 /* VoxlueData */; };
 		D1A0000000000000000000B3 /* VoxlueDesign in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0000000000000000000B2 /* VoxlueDesign */; };
 		D1A0000000000000000000C3 /* VoxlueServices in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0000000000000000000C2 /* VoxlueServices */; };
+		782000000000000000000003 /* VoxlueActivity in Frameworks */ = {isa = PBXBuildFile; productRef = 782000000000000000000002 /* VoxlueActivity */; };
+		782000000000000000000006 /* VoxlueWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 782000000000000000000007 /* VoxlueWidget.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,12 +29,34 @@
 			remoteGlobalIDString = D12098C32FC0104C001D1733;
 			remoteInfo = voxule;
 		};
+		782000000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D12098BC2FC0104C001D1733 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 782000000000000000000001;
+			remoteInfo = VoxlueWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		782000000000000000000009 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				782000000000000000000006 /* VoxlueWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		D12098C42FC0104C001D1733 /* voxule.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = voxule.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D12098D12FC0104D001D1733 /* voxuleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = voxuleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D12098DB2FC0104D001D1733 /* voxuleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = voxuleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		782000000000000000000007 /* VoxlueWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VoxlueWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -49,6 +73,11 @@
 		D12098DE2FC0104D001D1733 /* voxuleUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = voxuleUITests;
+			sourceTree = "<group>";
+		};
+		78200000000000000000000A /* VoxlueWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VoxlueWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -78,6 +107,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		78200000000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				782000000000000000000003 /* VoxlueActivity in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -85,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				D12098C62FC0104C001D1733 /* voxule */,
+				78200000000000000000000A /* VoxlueWidget */,
 				D12098D42FC0104D001D1733 /* voxuleTests */,
 				D12098DE2FC0104D001D1733 /* voxuleUITests */,
 				D12098C52FC0104C001D1733 /* Products */,
@@ -95,6 +133,7 @@
 			isa = PBXGroup;
 			children = (
 				D12098C42FC0104C001D1733 /* voxule.app */,
+				782000000000000000000007 /* VoxlueWidget.appex */,
 				D12098D12FC0104D001D1733 /* voxuleTests.xctest */,
 				D12098DB2FC0104D001D1733 /* voxuleUITests.xctest */,
 			);
@@ -111,10 +150,12 @@
 				D12098C02FC0104C001D1733 /* Sources */,
 				D12098C12FC0104C001D1733 /* Frameworks */,
 				D12098C22FC0104C001D1733 /* Resources */,
+				782000000000000000000009 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				78200000000000000000000C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D12098C62FC0104C001D1733 /* voxule */,
@@ -175,6 +216,29 @@
 			productReference = D12098DB2FC0104D001D1733 /* voxuleUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		782000000000000000000001 /* VoxlueWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 78200000000000000000000D /* Build configuration list for PBXNativeTarget "VoxlueWidget" */;
+			buildPhases = (
+				78200000000000000000000E /* Sources */,
+				78200000000000000000000B /* Frameworks */,
+				78200000000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				78200000000000000000000A /* VoxlueWidget */,
+			);
+			name = VoxlueWidget;
+			packageProductDependencies = (
+				782000000000000000000002 /* VoxlueActivity */,
+			);
+			productName = VoxlueWidget;
+			productReference = 782000000000000000000007 /* VoxlueWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -216,6 +280,7 @@
 			projectRoot = "";
 			targets = (
 				D12098C32FC0104C001D1733 /* voxule */,
+				782000000000000000000001 /* VoxlueWidget */,
 				D12098D02FC0104D001D1733 /* voxuleTests */,
 				D12098DA2FC0104D001D1733 /* voxuleUITests */,
 			);
@@ -238,6 +303,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D12098D92FC0104D001D1733 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		78200000000000000000000F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -268,6 +340,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		78200000000000000000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -280,6 +359,12 @@
 			isa = PBXTargetDependency;
 			target = D12098C32FC0104C001D1733 /* voxule */;
 			targetProxy = D12098DC2FC0104D001D1733 /* PBXContainerItemProxy */;
+		};
+		78200000000000000000000C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 782000000000000000000001 /* VoxlueWidget */;
+			targetProxy = 782000000000000000000008 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -598,6 +683,50 @@
 			};
 			name = Release;
 		};
+		782000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoxlueWidget-Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoxlueWidget;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.voxlue.voxule.VoxlueWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		782000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoxlueWidget-Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoxlueWidget;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.voxlue.voxule.VoxlueWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -637,6 +766,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		78200000000000000000000D /* Build configuration list for PBXNativeTarget "VoxlueWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				782000000000000000000010 /* Debug */,
+				782000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -658,6 +796,10 @@
 		D1A0000000000000000000C2 /* VoxlueServices */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VoxlueServices;
+		};
+		782000000000000000000002 /* VoxlueActivity */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VoxlueActivity;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
