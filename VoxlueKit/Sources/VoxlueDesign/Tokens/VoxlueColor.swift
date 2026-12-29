@@ -88,6 +88,10 @@ public enum VoxlueColor {
     /// 读起来更接近意图：`foregroundStyle(.inkOnDark)` 比 `foregroundStyle(.paperLight)` 更自描述。
     public static let inkOnDark = paperLight
 
+    /// 深色工具栏的玻璃按钮背景比纸基更亮。只在这里把文字和图标切换到暖白。
+    public static let toolbarAction = Color.voxlueAdaptive(light: vermillion, dark: paperLight)
+    public static let toolbarCancel = Color.voxlueAdaptive(light: graphiteLight, dark: paperLight)
+
     // MARK: catalog / 单测用
 
     /// 八色调色板（固定 light 端 + 朱红 + 负片黑），翻面对照「light 栏」与单测计数用。

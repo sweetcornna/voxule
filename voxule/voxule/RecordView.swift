@@ -155,8 +155,8 @@ struct RecordView: View {
                             dismiss()
                         }
                     }
-                    // 与录音按钮同朱红 —— 让取消/录音两键在暗房里彼此呼应。
-                    .foregroundStyle(VoxlueColor.vermillion)
+                    // 冲洗台强制深色工具栏，始终使用亮色文字。
+                    .foregroundStyle(VoxlueColor.inkOnDark)
                 }
             }
             .confirmationDialog("丢掉这段录音？", isPresented: $confirmingCancel, titleVisibility: .visible) {
