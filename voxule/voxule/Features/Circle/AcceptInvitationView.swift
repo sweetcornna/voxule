@@ -29,7 +29,7 @@ struct AcceptInvitationView: View {
                     Text("你已加入这个声音圈")
                         .font(VoxlueTypography.heading)
                         .foregroundStyle(VoxlueColor.ink)
-                    Text("圈里的声音会慢慢同步到你这边。")
+                    Text("打开声音圈的「成员共享」，即可查看和播放录音。")
                         .font(VoxlueTypography.caption)
                         .foregroundStyle(VoxlueColor.graphite)
                         .multilineTextAlignment(.center)
