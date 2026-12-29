@@ -21,4 +21,5 @@ import SwiftData
     #expect(fetched.count == 1)
     #expect(fetched.first?.name == "家")
     #expect(fetched.first?.members?.first?.name == "奶奶")
+    #expect(nana.circle?.id == circle.id)
 }
