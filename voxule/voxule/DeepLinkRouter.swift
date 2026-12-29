@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftUI
 import VoxlueServices
 
@@ -26,16 +27,23 @@ final class DeepLinkRouter {
 
     /// 收到一个进站的 CKShare 链接 —— 接受它。
     func handleIncomingShare(url: URL) {
-        // 防重入：一次接受流程进行中时忽略重复进站
-        //（onOpenURL 与 onCloudKitShareAccepted 可能为同一链接各触发一次）。
+        accept { try await self.circleService.acceptShare(from: url) }
+    }
+
+    func handleIncomingShare(metadata: CKShare.Metadata) {
+        guard let service = circleService as? CircleService else { return }
+        accept { try await service.acceptShare(metadata) }
+    }
+
+    private func accept(_ operation: @MainActor @escaping () async throws -> Void) {
         guard acceptance != .accepting else { return }
         acceptance = .accepting
         Task {
             do {
-                try await circleService.acceptShare(from: url)
+                try await operation()
                 acceptance = .accepted
             } catch CircleServiceError.invalidInvitationURL {
-                acceptance = .failed("这不是一个有效的声音圈邀请链接。")
+                acceptance = .failed("邀请无效或已过期，请向圈主索取新邀请。")
             } catch CircleServiceError.cloudKitUnavailable {
                 acceptance = .failed("iCloud 暂时连不上，没能加入圈。")
             } catch {

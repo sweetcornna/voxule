@@ -11,6 +11,7 @@ struct CircleDetailView: View {
     let circle: VoxlueData.Circle
 
     @State private var invitation: ShareInvitation?
+    @State private var sharingRevision = 0
     @State private var isMakingInvitation = false
     @State private var errorText: String?
 
@@ -37,6 +38,10 @@ struct CircleDetailView: View {
                 CircleCapsulesList(circleID: circle.id)
             } header: {
                 sectionHeader("圈里的声音")
+            }
+
+            if voxuleApp.isCloudKitMirrored, let service = services.circleService as? CircleService {
+                SharedAudioSection(circle: circle, service: service, revision: sharingRevision)
             }
 
             Section {
@@ -69,7 +74,7 @@ struct CircleDetailView: View {
                         .font(VoxlueTypography.serifBody)
                         .foregroundStyle(VoxlueColor.vermillion)
                 }
-                .disabled(isMakingInvitation)
+                .disabled(isMakingInvitation || (!voxuleApp.isCloudKitMirrored && services.circleService is CircleService))
 
                 if let errorText {
                     // 错误用 ink 主色 + 朱红警告 icon 区分，避免与朱红 CTA 抢色。
@@ -83,7 +88,9 @@ struct CircleDetailView: View {
                     }
                 }
             } footer: {
-                Text("生成一个链接，用 iMessage 或任意方式发给对方；对方点开即可加入。")
+                Text(!voxuleApp.isCloudKitMirrored && services.circleService is CircleService
+                     ? "当前为本地存储，启用 iCloud 同步后可邀请其他成员。"
+                     : "圈主可以通过 iCloud 邀请指定成员。只有主动共享的录音副本会进入共享区。")
                     .font(VoxlueTypography.caption)
                     .foregroundStyle(VoxlueColor.darkroomGray)
             }
@@ -100,8 +107,14 @@ struct CircleDetailView: View {
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: VoxlueRadius.card))
             }
         }
-        .sheet(item: $invitation) { invitation in
-            ShareInvitationSheet(url: invitation.url)
+        .sheet(item: $invitation, onDismiss: { sharingRevision += 1 }) { invitation in
+            if let privateShare = invitation.privateShare {
+                CircleShareController(invitation: privateShare, title: circle.name) {
+                    errorText = "邀请未保存，请检查 iCloud 连接后重试。"
+                }
+            } else {
+                ShareInvitationSheet(url: invitation.url)
+            }
         }
     }
 
@@ -146,6 +159,8 @@ struct CircleDetailView: View {
         Task {
             do {
                 invitation = try await services.circleService.makeInvitation(for: circle)
+            } catch CircleServiceError.ownerRequired {
+                errorText = "请联系圈主发出邀请。"
             } catch CircleServiceError.cloudKitUnavailable {
                 errorText = "iCloud 暂时连不上，邀请没生成。"
             } catch {

@@ -7,6 +7,7 @@ import VoxlueServices
 /// 声音圈列表 —— 自建的与受邀加入的圈都在这里。
 struct CircleListView: View {
     @Environment(ServiceContainer.self) private var services
+    @Environment(DeepLinkRouter.self) private var shareRouter: DeepLinkRouter?
 
     @Query(sort: \VoxlueData.Capsule.createdAt, order: .reverse)
     private var allCapsules: [VoxlueData.Capsule]
@@ -67,6 +68,9 @@ struct CircleListView: View {
                 })
             }
             .task { await reload() }
+            .onChange(of: shareRouter?.acceptance) { _, state in
+                if state == .accepted { Task { await reload() } }
+            }
             .refreshable { await reload() }
         }
     }

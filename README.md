@@ -12,7 +12,7 @@ voxlue 把一段环境声当成一张待显影的相片 —— 你录下来、�
 
 | 维度 | 落地 |
 |---|---|
-| 主功能 | 录音→装裱→埋下→显影→回放 闭环；声音圈共享（CKShare 骨架）；云端 agent 浮现闭环骨架 |
+| 主功能 | 录音→装裱→埋下→显影→回放 闭环；声音圈共享（CKShare 私有邀请，待真机联调）；云端 agent 浮现闭环骨架 |
 | 设计语言 | P3 Photographic Plate · 暗房黑白胶片美学；纸·墨·朱 八色 + 4 套自定义字体（Crimson Pro / 思源宋 / Space Mono / Caveat）+ FilmPerforations / PhotoCard / NegativeCard / SealStamp 等组件 |
 | App 形态 | 四标签：首页（巨大录音键 + 浮现待听 pill + 最近一段预览 + 状态统计 + 每日 prompt）· 样片墙（按时间分段 / 搜索 / contextMenu / swipeActions）· 地图（朱红 pin + PaperCard 详情气泡）· 我（声音圈 + 设置） |
 | 仪式感 | 录音呼吸波形 / 朱章 spring 入场 / 朱章状态转场 / 「埋下」盖章仪式 / FrostReveal 显影动效 / 浮现卡霜化入场 |
@@ -92,6 +92,14 @@ xcodebuild test -project voxule/voxule.xcodeproj -scheme voxule \
 ```
 
 CloudKit 真同步需 Apple Developer 账号、在 CloudKit Dashboard 建容器 `iCloud.com.voxlue.app` 并以带 iCloud 能力的 Team 签名。
+
+## 声音圈共享
+
+圈主在「我 → 声音圈」打开一个圈，点「邀请新成员」，从 iCloud 系统面板选择受邀账号。受邀人在自己的设备上打开邀请，加入后可在圈内刷新「成员共享」。
+
+将录音归入一个圈，只会改变本机归属。要让成员收听，请打开该圈，点「选择本圈录音共享给成员」并选中录音。共享区只收录音副本和标题。原件的批注、锁条件、地点、标签和健康读数留在原处。副本独立存在，移动或删除本机原件不会撤回副本。向左滑动自己的共享录音可以单独撤回。
+
+共享依赖同一 CloudKit 容器和两个不同的 iCloud 账号。每个圈对应一个自建记录区，使用私有 CKShare。正式上架前须在开发环境完成双机测试，并把 `VoxlueSound`（`title` 字符串、`audio` 资产）表结构随版本发布。测试应包括邀请、双方互听、离线后刷新、成员移除和共享副本撤回。
 
 ## DEBUG 体验
 

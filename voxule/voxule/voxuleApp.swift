@@ -12,6 +12,7 @@ import VoxlueServices
 
 @main
 struct voxuleApp: App {
+    @UIApplicationDelegateAdaptor(CircleApplicationDelegate.self) private var appDelegate
     private let modelContainer: ModelContainer
     private let appEnvironment: AppEnvironment
     @State private var dependencies: AppDependencies
@@ -180,8 +181,10 @@ struct voxuleApp: App {
                     )
                 }
                 // 进站深链：CKShare 邀请 → 声音圈路由；voxlue://capsule → 胶囊路由。
-                .onCloudKitShareAccepted { url in
-                    shareRouter.handleIncomingShare(url: url)
+                .onChange(of: CircleShareInbox.shared.metadata, initial: true) { _, metadata in
+                    guard let metadata else { return }
+                    CircleShareInbox.shared.metadata = nil
+                    shareRouter.handleIncomingShare(metadata: metadata)
                 }
                 .onOpenURL { url in
                     if FakeCircleServicing.looksLikeShareURL(url) {
@@ -267,27 +270,5 @@ struct voxuleApp: App {
         let request = BGAppRefreshTaskRequest(identifier: surfacingTaskID)
         request.earliestBeginDate = Date(timeIntervalSinceNow: cadence.interval)
         try? BGTaskScheduler.shared.submit(request)
-    }
-}
-
-/// SwiftUI 把进站 CKShare 链接交给 App 的修饰符封装。
-/// 用 `onContinueUserActivity` 接 CloudKit 共享元数据 activity，统一回吐 share URL。
-private struct CloudKitShareAcceptedModifier: ViewModifier {
-    let handler: (URL) -> Void
-
-    func body(content: Content) -> some View {
-        content.onContinueUserActivity(
-            "com.apple.coredata.cloudkit.share"
-        ) { activity in
-            if let url = activity.webpageURL {
-                handler(url)
-            }
-        }
-    }
-}
-
-private extension View {
-    func onCloudKitShareAccepted(_ handler: @escaping (URL) -> Void) -> some View {
-        modifier(CloudKitShareAcceptedModifier(handler: handler))
     }
 }
