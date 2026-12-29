@@ -183,6 +183,10 @@ struct RecordView: View {
                 FramingView(recording: recording) { dismiss() }
             }
         }
+        .onChange(of: Int(recorder.elapsed / 30)) { previous, current in
+            guard current > previous, let activity = liveRecording else { return }
+            Task { await activity.refresh() }
+        }
         // 兜底：无论经哪条路径离开冲洗台（取消 / 丢掉 / 关闭），都拆掉实时采样计时器。
         // 旧版仅 stop() 拆，两条取消路径会把 10Hz 计时器永久留在 runloop 上空转（D19）。
         .onDisappear {
