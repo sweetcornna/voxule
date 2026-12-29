@@ -59,6 +59,7 @@ struct voxuleApp: App {
 
     init() {
         _ = Self._fontsRegistered
+        RecordingLiveActivity.endInterruptedRecordings()
 
         // 屏幕巡检模式（仅 DEBUG，见 ScreenTour）：内存容器 + 种子数据 + 全套假服务，
         // 跳过 CloudKit / 真麦克风 / 权限弹窗，让 simctl 截图可重复。

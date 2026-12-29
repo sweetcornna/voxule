@@ -55,12 +55,13 @@ scripts/check-clinical-words.sh
 
 ### 分层：本地 SPM 包 VoxlueKit + App 壳层
 
-- `VoxlueKit/`（本地 Swift Package，三个 library，绝大部分逻辑在这里，用 `swift test` 快速验证）
+- `VoxlueKit/`（本地 Swift Package，四个 library，绝大部分逻辑在这里，用 `swift test` 快速验证）
+  - **VoxlueActivity** —— 主应用和小组件共享的 ActivityKit 数据类型。
   - **VoxlueData** —— 模型层：`Capsule` / `Circle` / `Lock` / 枚举 / `CapsuleStore`（SwiftData 存取）/ `VoxlueModelContainer`
   - **VoxlueServices** —— 领域服务，依赖 VoxlueData：`AudioEngine`（录音/播放）、`TriggerEngine`（三把锁判定 + 显影推进）、`GeofenceScheduler`、`BackgroundTaskCoordinator`、`CircleService`（CKShare 声音圈）、`LiveActivityController`（灵动岛）、`Agent/`（`AgentGateway` / `IntelligenceService` / `SignalDistiller` —— 云端 agent 浮现闭环）
   - **VoxlueDesign** —— 设计系统，**独立包，不依赖 Data/Services**：Tokens（纸·墨·朱八色）/ Paper 组件 / Glass chrome / Motion / 自定义字体（随 resource bundle 打包，首次使用经 CoreText 注册）
 - `voxule/voxule/` —— App 壳层与视图（SwiftUI），四标签：首页 / 样片墙 / 地图 / 我
-- `voxule/VoxlueWidget/` —— 灵动岛 widget 源文件（Xcode target 尚未建，需开发者环境手动新建）
+- `voxule/VoxlueWidget/` —— 应用内嵌的 iOS Widget Extension，录音计时与胶囊显影使用独立的实时活动。
 - `backend/agent-proxy/` —— 唯一自建服务端：Cloudflare Worker（TypeScript），极薄无状态大模型转发代理
 
 ### 依赖注入与测试模式

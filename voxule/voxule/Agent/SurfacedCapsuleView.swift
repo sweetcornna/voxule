@@ -144,6 +144,11 @@ struct SurfacedCapsuleView: View {
             // 到下一拍，让第一帧渲染霜化态。
             DispatchQueue.main.async { developed = true }
         }
+        .task(id: capsuleID) {
+            if capsule?.state == .developing {
+                await dependencies?.engine.markRevealed(capsuleID: capsuleID)
+            }
+        }
         .onDisappear { onLeave() }
         .alert("没能放出这段声音", isPresented: $playFailed) {
             Button("好") {}

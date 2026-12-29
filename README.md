@@ -46,8 +46,9 @@ voxlue 把一段环境声当成一张待显影的相片 —— 你录下来、�
 
 - `voxule/` —— Xcode 应用工程（iOS 26 / SwiftUI）
   - `voxule/voxule/` —— 视图层 / 壳层 / Dev 工具
-  - `voxule/VoxlueWidget/` —— 灵动岛 widget 源文件（Xcode target 待开发者环境新建）
-- `VoxlueKit/` —— 本地 SPM 包，三个 library 目标：
+  - `voxule/VoxlueWidget/` —— iOS 应用内嵌的录音计时与胶囊显影实时活动（WidgetKit）
+- `VoxlueKit/` —— 本地 SPM 包，四个 library 目标：
+  - `VoxlueActivity` —— 应用和扩展共用的 ActivityKit 数据类型
   - `VoxlueData` —— 模型层（Capsule / Circle / Lock / 枚举）
   - `VoxlueServices` —— 领域服务（AudioEngine / TriggerEngine / CircleService / AgentGateway / IntelligenceService 等）
   - `VoxlueDesign` —— 设计系统包（tokens / Paper 组件 / Glass chrome / Motion）
@@ -98,7 +99,7 @@ CloudKit 真同步需 Apple Developer 账号、在 CloudKit Dashboard 建容器 
 
 ## 仍需在开发者环境收尾
 
-- VoxlueWidget Xcode target 须在 Xcode 新建（源文件已在 `voxule/VoxlueWidget/`）
+- 在真机上检查录音计时、显影提醒和多活动并存时的灵动岛最小形态。模拟器可用「设置 → Dev 工具 → 手动浮现一枚胶囊」，返回主屏幕后长按灵动岛展开。
 - 按 [陪伴服务部署说明](backend/agent-proxy/README.md) 配置 Worker、应用的 HTTPS 地址和设备令牌。未配置时不发送云端请求。
 - 真机 + iCloud 账号验证 CKShare 共享 / HealthKit 授权 / 真 agent 联调
 - 真 API key 与大模型对接

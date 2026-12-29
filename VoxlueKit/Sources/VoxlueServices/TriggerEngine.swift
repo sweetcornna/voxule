@@ -56,6 +56,11 @@ public final class TriggerEngine: TriggerEngineProtocol {
         await liveActivity.start(capsuleID: capsule.id, title: displayTitle(capsule))
     }
 
+    /// 浮现卡已经显示。选择「等等再说」时活动留在岛上，提示稍后收听。
+    public func markRevealed(capsuleID: UUID) async {
+        await liveActivity.update(capsuleID: capsuleID, progress: 1)
+    }
+
     /// 胶囊被开启 / 播放后调用：结束其灵动岛 Live Activity（否则永驻、永久占用系统
     /// 活动槽，D9），并取消任何残留的待发通知。`TriggerEngineProtocol` 是冻结契约
     /// （路线图 §3.2），故这些生命周期收尾作为具体类型的附加方法提供，由持有具体
