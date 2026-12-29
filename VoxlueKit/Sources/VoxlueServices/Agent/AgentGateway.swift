@@ -90,8 +90,14 @@ public final class AgentGateway: AgentGatewaying {
     /// 只收集胶囊库元数据与粗地名 —— 不含音频、不含体征、不含精确坐标。
     private func buildContext() -> AgentContext {
         let all = (try? store.allCapsules()) ?? []
+        let now = Date()
         let candidates = all
-            .filter { $0.lockKind == .mood && $0.state == .buried }
+            .filter { capsule in
+                guard capsule.state == .buried, case .mood(let notBefore) = capsule.lock else {
+                    return false
+                }
+                return notBefore.map { $0 <= now } ?? true
+            }
             .map { capsule in
                 AgentContext.CapsuleMeta(
                     id: capsule.id.uuidString,

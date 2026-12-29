@@ -100,7 +100,7 @@ CloudKit 真同步需 Apple Developer 账号、在 CloudKit Dashboard 建容器 
 ## 仍需在开发者环境收尾
 
 - 在真机上检查录音计时、显影提醒和多活动并存时的灵动岛最小形态。模拟器可用「设置 → Dev 工具 → 手动浮现一枚胶囊」，返回主屏幕后长按灵动岛展开。
-- `cd backend/agent-proxy && wrangler deploy` —— 部署 serverless 代理后把真实 URL 填入 `voxuleApp.agentProxyURL`
+- 按 [陪伴服务部署说明](backend/agent-proxy/README.md) 配置 Worker、应用的 HTTPS 地址和设备令牌。未配置时不发送云端请求。
 - 真机 + iCloud 账号验证 CKShare 共享 / HealthKit 授权 / 真 agent 联调
 - 真 API key 与大模型对接
 

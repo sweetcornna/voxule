@@ -51,7 +51,7 @@ struct HealthAuthorizationView: View {
                             privacyRow(icon: "iphone",
                                        text: "原始数据全程留在你的设备上，永不上传。")
                             privacyRow(icon: "wand.and.sparkles",
-                                       text: "上网的只是一份抽象摘要，无法回指到你的任何具体读数。")
+                                       text: "使用云端陪伴时，状态摘要和候选胶囊的标题、标签及地点名称会交给模型。录音和原始读数留在本机。")
                             privacyRow(icon: "hand.raised",
                                        text: "这是陪伴，不做任何健康判断。你随时可以在系统设置里收回授权。")
                         }

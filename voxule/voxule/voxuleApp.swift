@@ -23,27 +23,23 @@ struct voxuleApp: App {
     @AppStorage("voxlue.hasSeenOnboarding") private var hasSeenOnboarding = false
     @State private var showOnboarding = false
 
-    /// serverless 代理地址 —— 生产由 build 配置注入，**不硬编码真实地址**（C2）：
-    /// 优先读 Info.plist 的 `AgentProxyURL`（可经 .xcconfig / build setting 注入），
-    /// 次选环境变量 `VOXLUE_AGENT_PROXY_URL`，都未配置才回退占位地址
-    /// （此时 agent 闭环 DNS 失败、走 hold 兜底，App 其余功能不受影响）。
-    static let agentProxyURL: URL = {
-        if let raw = Bundle.main.object(forInfoDictionaryKey: "AgentProxyURL") as? String,
-           !raw.isEmpty, let url = URL(string: raw) {
-            return url
+    /// 服务地址可以随构建注入。设备令牌只从进程环境读取，不能打进应用包。
+    /// 未配置时不向占位域名发送摘要、标题和地点。
+    static let agentProxyURL: URL? = {
+        let configured = Bundle.main.object(forInfoDictionaryKey: "AgentProxyURL") as? String
+        let raw = configured.flatMap { $0.isEmpty ? nil : $0 }
+            ?? ProcessInfo.processInfo.environment["VOXLUE_AGENT_PROXY_URL"]
+        guard let raw, let url = URL(string: raw), url.scheme == "https", url.host != nil else {
+            return nil
         }
-        if let raw = ProcessInfo.processInfo.environment["VOXLUE_AGENT_PROXY_URL"],
-           !raw.isEmpty, let url = URL(string: raw) {
-            return url
-        }
-        return URL(string: "https://voxlue-agent-proxy.example.workers.dev")!
+        return url
     }()
 
-    /// 设备鉴权 token（D2）—— 随 `Authorization: Bearer <token>` 上行，与 Worker
-    /// `DEVICE_TOKEN` secret 比对。**绝不硬编码到代码库**：生产由 Swift-core 负责
-    /// 从安全来源（Keychain / 配置下发）读取。此处读环境变量，缺省空串
-    /// （Worker 端会以 401 拒绝）—— Swift-core 接手后替换为真实来源。
-    static var deviceToken: String {
+    static var agentConfigured: Bool {
+        agentProxyURL != nil && !deviceToken.isEmpty
+    }
+
+    private static var deviceToken: String {
         ProcessInfo.processInfo.environment["VOXLUE_DEVICE_TOKEN"] ?? ""
     }
 
@@ -103,6 +99,11 @@ struct voxuleApp: App {
         }
 
         let deps = AppDependencies(modelContainer: container)
+        if !Self.isRunningTests && !Self.isScreenTour {
+            deps.engine.moodSurfacingHook = {
+                Task { await Self.scheduleIfNeeded() }
+            }
+        }
         // BGTask launch handler 须在 App 启动完成前注册。
         deps.registerBackgroundTasks()
         _dependencies = State(initialValue: deps)
@@ -177,9 +178,6 @@ struct voxuleApp: App {
                     await dependencies.bootstrap(
                         requestPermissions: !Self.isRunningTests && !Self.isScreenTour
                     )
-                    // 排第一次浮现唤醒 —— .backgroundTask 只注册处理器、不提交请求，
-                    // 没有这一步整条 agent 闭环永不触发。幂等：同标识请求会被替换。
-                    await Self.scheduleNextSurfacing()
                 }
                 // 进站深链：CKShare 邀请 → 声音圈路由；voxlue://capsule → 胶囊路由。
                 .onCloudKitShareAccepted { url in
@@ -226,12 +224,25 @@ struct voxuleApp: App {
     /// 后台唤醒处理 —— 整段在 MainActor 上跑，避免 ModelContext 跨隔离传递。
     @MainActor
     private static func runSurfacingTask(modelContainer: ModelContainer) async {
-        let container = AgentContainer(
-            modelContext: modelContainer.mainContext,
-            proxyURL: agentProxyURL,
-            deviceToken: deviceToken
-        )
-        await container.handleBackgroundSurfacing()
+        guard CadenceSetting.current != .off, let agent = agent(for: modelContainer.mainContext) else {
+            return
+        }
+        await agent.handleBackgroundSurfacing()
+        await scheduleNextSurfacing()
+    }
+
+    @MainActor
+    static func agent(for context: ModelContext) -> AgentContainer? {
+        guard let agentProxyURL, !deviceToken.isEmpty else { return nil }
+        return AgentContainer(modelContext: context, proxyURL: agentProxyURL, deviceToken: deviceToken)
+    }
+
+    /// 重扫只补上缺失的排程。每次启动都替换同名任务会把下次唤醒一直往后推。
+    @MainActor
+    private static func scheduleIfNeeded() async {
+        guard agentConfigured, CadenceSetting.current != .off else { return }
+        let pending = await BGTaskScheduler.shared.pendingTaskRequests()
+        guard !pending.contains(where: { $0.identifier == surfacingTaskID }) else { return }
         await scheduleNextSurfacing()
     }
 
@@ -252,7 +263,7 @@ struct voxuleApp: App {
     @MainActor
     static func scheduleNextSurfacing() async {
         let cadence = CadenceSetting.current
-        guard cadence != .off else { return }   // 「关」则不再排。
+        guard agentConfigured, cadence != .off else { return }   // 「关」则不再排。
         let request = BGAppRefreshTaskRequest(identifier: surfacingTaskID)
         request.earliestBeginDate = Date(timeIntervalSinceNow: cadence.interval)
         try? BGTaskScheduler.shared.submit(request)

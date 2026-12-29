@@ -8,4 +8,4 @@ compatibility_date = "2026-05-22"
 [vars]
 # 非敏感配置可放这里。MODEL_ENDPOINT 默认指向 Anthropic Messages API。
 MODEL_ENDPOINT = "https://api.anthropic.com/v1/messages"
-MODEL_NAME = "claude-3-5-haiku-20241022"
+MODEL_NAME = "claude-haiku-4-5-20251001"

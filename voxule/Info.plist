@@ -2,6 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AgentProxyURL</key>
+	<string>$(VOXLUE_AGENT_PROXY_URL)</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.voxlue.app.reconcile</string>
+		<string>com.voxlue.app.agent.surfacing</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+		<string>location</string>
+	</array>
 	<key>CKSharingSupported</key>
 	<true/>
 	<key>CFBundleURLTypes</key>

@@ -57,8 +57,16 @@ npm run typecheck    # 类型检查
    部署成功后终端打印 Worker 地址，形如
    `https://voxlue-agent-proxy.<你的子域>.workers.dev`。
 
-4. 把该地址填进 App 端 `voxuleApp.agentProxyURL`，并把 `DEVICE_TOKEN`
-   装配进 `voxuleApp.deviceToken`（计划 06 Task 9 的依赖装配点）。
+4. 在应用的 Xcode Build Settings 设置 `VOXLUE_AGENT_PROXY_URL` 为部署返回的 HTTPS 地址。
+   构建会把它写入 Info.plist 的 `AgentProxyURL`。调试时也可从同名环境变量读取，构建值优先。
+   在本机 Xcode 的未共享运行方案中设置环境变量 `VOXLUE_DEVICE_TOKEN`，与 Worker 的
+   `DEVICE_TOKEN` 一致。设备令牌和模型密钥都不能写入应用包或提交到仓库。
+   正式分发前还需要接入独立的设备令牌下发机制。
+
+5. 在 DEBUG 版的「设置 → Dev 工具」中选择「调用已配置的陪伴服务」。
+   此操作会调用模型，可能产生费用。它会发送状态摘要、候选胶囊标识、标题、标签和地点名称，
+   不发送录音与原始健康读数。没有配置服务时，按钮不可用且不会提交云端浮现任务。
+   原来的「手动浮现一枚胶囊」只走本机触发引擎。
 
 ## 鉴权契约（供 App 端装配）
 
@@ -95,6 +103,10 @@ curl -s -X POST "$URL" \
 ```
 
 ## 切换大模型
+
+默认模型为 `claude-haiku-4-5-20251001`。原先的 Haiku 3.5 已于 2026 年 2 月 19 日停用，
+详见 [Anthropic 模型停用与迁移说明](https://platform.claude.com/docs/en/about-claude/model-deprecations)。
+部署前请确认账户可用的模型和费用。
 
 `wrangler.toml` 的 `[vars]` 里改 `MODEL_ENDPOINT` 与 `MODEL_NAME` 即可
 （默认 Anthropic Messages API）。换 OpenAI 时同时改 `src/index.ts` 里的

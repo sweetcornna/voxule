@@ -13,6 +13,7 @@ struct DevToolsView: View {
 
     @State private var lastAction: String?
     @State private var confirmingWipe = false
+    @State private var runningAgent = false
 
     /// 当前 ModelContainer 是否走 CloudKit 镜像 —— 由 `voxuleApp.init` 在选完
     /// 生产/降级容器时设。`ModelConfiguration.cloudKitDatabase` 非 Equatable，所以
@@ -64,6 +65,21 @@ struct DevToolsView: View {
 
             Section {
                 Button {
+                    Task { await runAgent() }
+                } label: {
+                    Label(runningAgent ? "正在等待回复…" : "调用已配置的陪伴服务", systemImage: "cloud")
+                }
+                .disabled(!voxuleApp.agentConfigured || runningAgent)
+            } header: {
+                Text("云端陪伴")
+            } footer: {
+                Text(voxuleApp.agentConfigured
+                    ? "发送状态摘要和候选胶囊的标题、标签及地点名称。服务会调用模型，可能产生费用。"
+                    : "当前构建未配置服务地址或设备令牌。")
+            }
+
+            Section {
+                Button {
                     CadenceSetting.current = .occasionally
                     // 与 CadenceSettingsView 保持一致 —— 改完立刻取消 / 重排 BGTask，
                     // 否则上次提交的请求会继续按旧 cadence 触发。
@@ -106,6 +122,23 @@ struct DevToolsView: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("仅本设备本地库 —— CloudKit 镜像模式下本按钮已禁用，所以这里执行不到镜像数据。")
+        }
+    }
+
+    private func runAgent() async {
+        guard let agent = voxuleApp.agent(for: context) else { return }
+        runningAgent = true
+        defer { runningAgent = false }
+        do {
+            switch try await agent.gateway.runSurfacingCycle() {
+            case .surface(let id):
+                dependencies.router.routedCapsuleID = id
+                lastAction = "陪伴服务已选出一枚胶囊。"
+            case .hold:
+                lastAction = "陪伴服务建议这次先不打扰。"
+            }
+        } catch {
+            lastAction = "这次没有收到有效回复，请检查网络和服务配置。"
         }
     }
 
