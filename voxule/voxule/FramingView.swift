@@ -172,7 +172,7 @@ struct FramingView: View {
                 Button("埋下") { bury() }
                     .disabled(recipient == .circle && selectedCircleID == nil)
                     .font(VoxlueTypography.serifBody)
-                    .foregroundStyle(VoxlueColor.vermillion)
+                    .foregroundStyle(VoxlueColor.toolbarAction)
             }
         }
         .alert("没能定影", isPresented: $saveFailed) {

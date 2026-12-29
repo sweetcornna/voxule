@@ -78,13 +78,13 @@ struct CreateCircleView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }
-                        .foregroundStyle(VoxlueColor.graphite)
+                        .foregroundStyle(VoxlueColor.toolbarCancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("建好这个圈") { submit() }
                         .disabled(trimmedName.isEmpty || trimmedName.count > 20 || isSubmitting)
                         .font(VoxlueTypography.serifBody)
-                        .foregroundStyle(VoxlueColor.vermillion)
+                        .foregroundStyle(VoxlueColor.toolbarAction)
                 }
             }
             .overlay {
