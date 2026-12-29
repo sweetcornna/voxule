@@ -53,7 +53,7 @@ struct CircleListView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showCreateSheet = true } label: {
                         Image(systemName: "plus")
-                            .foregroundStyle(VoxlueColor.vermillion)
+                            .foregroundStyle(VoxlueColor.toolbarAction)
                     }
                 }
             }

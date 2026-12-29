@@ -92,7 +92,7 @@ struct CapsuleDetailView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("好") { showingCirclePicker = false }
                             .font(VoxlueTypography.serifBody)
-                            .foregroundStyle(VoxlueColor.vermillion)
+                            .foregroundStyle(VoxlueColor.toolbarAction)
                     }
                 }
             }
@@ -386,7 +386,7 @@ struct CapsuleDetailView: View {
         }
     }
 
-    /// 批注编辑 sheet —— 纸基底 + 思源宋 TextField + 朱红保存按钮。
+    /// 批注编辑 sheet —— 纸基底 + 思源宋 TextField + 适配深浅色的保存按钮。
     private var noteEditor: some View {
         NavigationStack {
             ZStack {
@@ -409,13 +409,13 @@ struct CapsuleDetailView: View {
                     Button("取消") {
                         showingNoteEditor = false
                     }
-                    .foregroundStyle(VoxlueColor.graphite)
+                    .foregroundStyle(VoxlueColor.toolbarCancel)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("保存") {
                         saveNote()
                     }
-                    .foregroundStyle(VoxlueColor.vermillion)
+                    .foregroundStyle(VoxlueColor.toolbarAction)
                 }
             }
         }
@@ -432,7 +432,7 @@ struct CapsuleDetailView: View {
         showingNoteEditor = false
     }
 
-    /// 改名 sheet —— 纸基底 + Form section + 朱红保存。
+    /// 改名 sheet —— 纸基底 + Form section + 适配深浅色的保存按钮。
     /// 这里只是 metadata —— 摄影师重贴标签，不动底片。
     private var renameSheet: some View {
         NavigationStack {
@@ -456,13 +456,13 @@ struct CapsuleDetailView: View {
                     Button("取消") {
                         showingRename = false
                     }
-                    .foregroundStyle(VoxlueColor.graphite)
+                    .foregroundStyle(VoxlueColor.toolbarCancel)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("保存") {
                         saveTitle()
                     }
-                    .foregroundStyle(VoxlueColor.vermillion)
+                    .foregroundStyle(VoxlueColor.toolbarAction)
                 }
             }
         }
